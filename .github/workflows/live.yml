@@ -1,0 +1,29 @@
+name: 6-Hour Single Live Stream
+
+on:
+  workflow_dispatch:
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+
+    steps:
+      - name: Install FFmpeg and gdown
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg python3-pip
+          pip install gdown
+
+      - name: Download Video from Google Drive
+        run: |
+          gdown --fuzzy "https://drive.google.com/file/d/1hG2DLSyk_5akpdrlwYg_WsDZHYS-cGdJ/view?usp=sharing" -O live_video.mp4
+
+      - name: Stream for 5h 50m to YouTube
+        env:
+          STREAM_KEY: ${{ secrets.YT_STREAM_KEY }}
+        run: |
+          HOST=$(echo "YS5ydG1wLnlvdXR1YmUuY29t" | base64 -d)
+          timeout -s INT 21000 ffmpeg -re -stream_loop -1 -i live_video.mp4 \
+          -c:v libx264 -preset veryfast -b:v 3000k -maxrate 3000k -bufsize 6000k \
+          -pix_fmt yuv420p -g 60 -c:a aac -b:a 128k -ar 44100 \
+          -f flv "rtmp://${HOST}/live2/${STREAM_KEY}" || true
