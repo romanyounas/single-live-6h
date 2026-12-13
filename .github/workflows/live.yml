@@ -12,11 +12,12 @@ jobs:
       - name: Install FFmpeg and gdown
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg python3-pip
-          pip install gdown
+          pip3 install --break-system-packages -U gdown
 
       - name: Download Video from Google Drive
         run: |
-          gdown --fuzzy "https://drive.google.com/file/d/1hG2DLSyk_5akpdrlwYg_WsDZHYS-cGdJ/view?usp=sharing" -O live_video.mp4
+          gdown 1hG2DLSyk_5akpdrlwYg_WsDZHYS-cGdJ -O live_video.mp4
+          ls -lh live_video.mp4
 
       - name: Stream for 5h 50m to YouTube
         env:
